@@ -48,7 +48,7 @@ public sealed class PathImporter(
         var fileName = Path.GetFileName(filePath);
         try
         {
-            var sent = await SendFileAsync(filePath, cancellationToken);
+            var sent = await SendFileAsync(filePath, fileName, cancellationToken);
             logger.LogInformation("Imported {PointCount} points from {FileName}", sent, fileName);
             return new FileImportResult(fileName, sent);
         }
@@ -63,7 +63,7 @@ public sealed class PathImporter(
         }
     }
 
-    private async Task<int> SendFileAsync(string filePath, CancellationToken cancellationToken)
+    private async Task<int> SendFileAsync(string filePath, string sourceName, CancellationToken cancellationToken)
     {
         using var reader = new StreamReader(filePath, new FileStreamOptions
         {
@@ -75,12 +75,14 @@ public sealed class PathImporter(
 
         // Disposing a call that has not completed cancels it, so if parsing fails partway
         // through, the receiver discards this file rather than storing half of it.
-        using var call = client.SendPoints(cancellationToken: cancellationToken);
+        using var call = client.SendPoints(
+            deadline: DateTime.UtcNow.Add(options.Value.CallTimeout),
+            cancellationToken: cancellationToken);
 
         var sent = 0;
         await foreach (var row in parser.ParseAsync(reader, cancellationToken))
         {
-            await call.RequestStream.WriteAsync(ToMessage(row, Path.GetFileName(filePath)));
+            await call.RequestStream.WriteAsync(ToMessage(row, sourceName));
             sent++;
         }
 
@@ -91,7 +93,7 @@ public sealed class PathImporter(
         if (reply.PointsReceived != sent)
         {
             throw new InvalidOperationException(
-                $"Sent {sent} points from {Path.GetFileName(filePath)} but the receiver confirmed {reply.PointsReceived}.");
+                $"Sent {sent} points from {sourceName} but the receiver confirmed {reply.PointsReceived}.");
         }
 
         return sent;

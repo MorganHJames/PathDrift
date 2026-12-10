@@ -1,25 +1,29 @@
 ﻿using Grpc.Core;
+using Microsoft.Extensions.Options;
 using PathDrift.Contracts.V1;
 using PathDrift.CsvImport.Importing;
 using PathDrift.CsvImport.Parsing;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Fail at startup with a clear message rather than on the first request.
-var uiServiceAddress = builder.Configuration["UiServiceAddress"]
-    ?? throw new InvalidOperationException("Configuration value 'UiServiceAddress' is missing.");
-
-// Registered once so the underlying HTTP/2 connection is reused across imports,
-// instead of opening a new channel per request.
-builder.Services.AddGrpcClient<PathIngest.PathIngestClient>(options =>
-{
-    options.Address = new Uri(uiServiceAddress);
-});
+// Typed, validated settings: a missing or malformed value stops the app at startup
+// with a clear message, rather than failing on the first import.
+builder.Services.AddOptions<ReceiverOptions>()
+    .Bind(builder.Configuration.GetSection(ReceiverOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 builder.Services.AddOptions<ImportOptions>()
     .Bind(builder.Configuration.GetSection(ImportOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
+
+// Registered once so the underlying HTTP/2 connection is reused across imports,
+// instead of opening a new channel per request.
+builder.Services.AddGrpcClient<PathIngest.PathIngestClient>((services, options) =>
+{
+    options.Address = new Uri(services.GetRequiredService<IOptions<ReceiverOptions>>().Value.Address);
+});
 
 builder.Services.AddSingleton<PathDriftCsvParser>();
 builder.Services.AddTransient<PathImporter>();
@@ -35,12 +39,18 @@ app.MapPost("/import", async (PathImporter importer, CancellationToken cancellat
     {
         return Results.Ok(await importer.ImportAllAsync(cancellationToken));
     }
+    // Clear, specific statuses rather than a bare 500, so the caller knows what went wrong.
     catch (RpcException ex) when (ex.StatusCode == StatusCode.Unavailable)
     {
-        // A clear 503 rather than a bare 500, so the caller knows to try again later.
         return Results.Problem(
             $"The receiver is unavailable: {ex.Status.Detail}",
             statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
+    {
+        return Results.Problem(
+            "The receiver did not respond in time.",
+            statusCode: StatusCodes.Status504GatewayTimeout);
     }
     catch (DirectoryNotFoundException ex)
     {

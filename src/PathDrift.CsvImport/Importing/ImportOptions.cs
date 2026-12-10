@@ -19,4 +19,10 @@ public sealed class ImportOptions
 
     /// <summary>Wait before the first retry. Doubles after each failed attempt.</summary>
     public TimeSpan InitialRetryDelay { get; set; } = TimeSpan.FromSeconds(1);
+
+    /// <summary>
+    /// Deadline for sending one file. Without one, a receiver that hangs would block the import forever.
+    /// </summary>
+    [Range(typeof(TimeSpan), "00:00:01", "00:10:00")]
+    public TimeSpan CallTimeout { get; set; } = TimeSpan.FromSeconds(30);
 }
