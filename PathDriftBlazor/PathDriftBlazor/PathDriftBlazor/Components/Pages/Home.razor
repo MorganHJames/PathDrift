@@ -31,6 +31,7 @@ else
 
     @if (SelectedPath is { } selected)
     {
+        <PathPlot Points="selected.Points" />
         <PathPointsTable Points="selected.Points" />
     }
 }

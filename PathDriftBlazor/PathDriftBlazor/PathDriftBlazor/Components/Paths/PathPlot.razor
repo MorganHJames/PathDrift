@@ -1,0 +1,49 @@
+﻿@using System.Globalization
+@using PathDriftBlazor.Models
+@using PathDriftBlazor.Plotting
+
+<figure class="mb-4">
+    <svg viewBox="0 0 @Width @Height" role="img"
+         aria-label="2D plot of the path's X and Y positions"
+         style="width: 100%; max-width: @(Width)px; border: 1px solid #dee2e6; border-radius: 0.375rem;">
+        <polyline points="@_polyline" fill="none" stroke="#0d6efd" stroke-width="1" />
+
+        @if (_layout.Points.Count > 0)
+        {
+            var start = _layout.Points[0];
+            var end = _layout.Points[^1];
+            <circle cx="@Format(start.X)" cy="@Format(start.Y)" r="5" fill="#198754"><title>Start (index 0)</title></circle>
+            <circle cx="@Format(end.X)" cy="@Format(end.Y)" r="5" fill="#dc3545"><title>End</title></circle>
+        }
+    </svg>
+    <figcaption class="text-muted small">
+        X @Format(_layout.MinX) to @Format(_layout.MaxX) mm,
+        Y @Format(_layout.MinY) to @Format(_layout.MaxY) mm.
+        Equal scale on both axes. <span style="color: #198754;">●</span> start, <span style="color: #dc3545;">●</span> end.
+    </figcaption>
+</figure>
+
+@code {
+    private const int Width = 600;
+    private const int Height = 400;
+    private const double Padding = 20;
+
+    private PlotLayout _layout = new([], 0, 0, 0, 0);
+    private string _polyline = string.Empty;
+
+    /// <summary>The points to plot, in path order. Only X and Y are used.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ReceivedPoint> Points { get; set; } = [];
+
+    // Recalculated only when the points change (a new import or a different tab),
+    // not on every render.
+    protected override void OnParametersSet()
+    {
+        _layout = PlotProjection.Fit(Points.Select(point => (point.X, point.Y)).ToList(), Width, Height, Padding);
+        _polyline = string.Join(' ', _layout.Points.Select(point => $"{Format(point.X)},{Format(point.Y)}"));
+    }
+
+    // SVG and display both need '.' decimals whatever the server's locale.
+    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
+
