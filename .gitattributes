@@ -1,4 +1,4 @@
-﻿# Store text files with LF in the repository and check them out with the platform's
+# Store text files with LF in the repository and check them out with the platform's
 # native line endings, so diffs never show whole-file line-ending changes.
 * text=auto
 
