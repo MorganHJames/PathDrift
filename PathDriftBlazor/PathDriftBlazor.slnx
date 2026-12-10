@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/PathDriftBlazor/">
+    <Project Path="PathDriftBlazor/PathDrift.CsvImport/PathDrift.CsvImport.csproj" />
+    <Project Path="PathDriftBlazor/PathDrift.Tests/PathDrift.Tests.csproj" />
+    <Project Path="PathDriftBlazor/PathDriftBlazor/PathDriftBlazor.csproj" />
+  </Folder>
+</Solution>
