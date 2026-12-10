@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using PathDrift.Contracts.V1;
 using PathDrift.CsvImport.Importing;
 using PathDrift.CsvImport.Parsing;
+using PathDrift.CsvImport.Resilience;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,7 @@ builder.Services.AddGrpcClient<PathIngest.PathIngestClient>((services, options) 
 
 builder.Services.AddSingleton<PathDriftCsvParser>();
 builder.Services.AddTransient<PathImporter>();
+builder.Services.AddSingleton<UnavailableRetryPolicy>();
 builder.Services.AddHostedService<StartupImportService>();
 
 var app = builder.Build();
