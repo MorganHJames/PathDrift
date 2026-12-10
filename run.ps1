@@ -14,9 +14,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$solution = Join-Path $PSScriptRoot 'PathDriftBlazor\PathDriftBlazor.slnx'
-$receiver = Join-Path $PSScriptRoot 'PathDriftBlazor\PathDriftBlazor\PathDriftBlazor'
-$sender   = Join-Path $PSScriptRoot 'PathDriftBlazor\PathDriftBlazor\PathDrift.CsvImport'
+$solution = Join-Path $PSScriptRoot 'PathDrift.slnx'
+$receiver = Join-Path $PSScriptRoot 'src\PathDriftBlazor'
+$sender   = Join-Path $PSScriptRoot 'src\PathDrift.CsvImport'
 
 # Build once up front: two 'dotnet run's building the shared Contracts project at the
 # same time can fight over the same output files.
@@ -48,3 +48,4 @@ if (-not $NoBrowser) {
 Write-Host ''
 Write-Host 'Re-import manually with:  Invoke-RestMethod -Method Post http://localhost:5283/import'
 Write-Host 'Close the two service windows (or Ctrl+C in each) to stop them.'
+

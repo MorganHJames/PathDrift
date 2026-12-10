@@ -14,8 +14,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PathDriftBlazor\PathDriftBlazor.csproj" />
-    <ProjectReference Include="..\PathDrift.CsvImport\PathDrift.CsvImport.csproj" />
+    <ProjectReference Include="..\..\src\PathDriftBlazor\PathDriftBlazor.csproj" />
+    <ProjectReference Include="..\..\src\PathDrift.CsvImport\PathDrift.CsvImport.csproj" />
   </ItemGroup>
 
 </Project>

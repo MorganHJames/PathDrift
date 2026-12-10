@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PathDrift.Contracts/PathDrift.Contracts.csproj" />
+    <Project Path="src/PathDrift.CsvImport/PathDrift.CsvImport.csproj" />
+    <Project Path="src/PathDriftBlazor/PathDriftBlazor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PathDrift.Tests/PathDrift.Tests.csproj" />
+  </Folder>
+</Solution>
