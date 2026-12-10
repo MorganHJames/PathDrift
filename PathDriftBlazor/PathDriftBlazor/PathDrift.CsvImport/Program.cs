@@ -1,4 +1,7 @@
-﻿using PathDrift.Contracts.V1;
+﻿using Grpc.Core;
+using PathDrift.Contracts.V1;
+using PathDrift.CsvImport.Importing;
+using PathDrift.CsvImport.Parsing;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,29 +16,36 @@ builder.Services.AddGrpcClient<PathIngest.PathIngestClient>(options =>
     options.Address = new Uri(uiServiceAddress);
 });
 
+builder.Services.AddOptions<ImportOptions>()
+    .Bind(builder.Configuration.GetSection(ImportOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddSingleton<PathDriftCsvParser>();
+builder.Services.AddTransient<PathImporter>();
+builder.Services.AddHostedService<StartupImportService>();
+
 var app = builder.Build();
 
-app.MapGet("/", () => "CSV import service.");
+app.MapGet("/", () => "CSV import service. POST /import to re-import the data folder.");
 
-// Walking skeleton: sends one hard-coded point to prove the gRPC pipe works end to end.
-// Replaced by the real CSV import in the next step.
-app.MapPost("/import", async (PathIngest.PathIngestClient client, CancellationToken cancellationToken) =>
+app.MapPost("/import", async (PathImporter importer, CancellationToken cancellationToken) =>
 {
-    using var call = client.SendPoints(cancellationToken: cancellationToken);
-
-    await call.RequestStream.WriteAsync(new PathPoint
+    try
     {
-        PathId = "Path_2",
-        Index = 0,
-        Position = new Vector3 { X = -308.3428217, Y = -104.3258526, Z = 614.7202431 },
-        Rotation = new Vector3 { X = 1.470218752, Y = 2.290488904, Z = -91.87757768 },
-    });
-
-    // Tells the receiver no more points are coming, so its read loop can finish and reply.
-    await call.RequestStream.CompleteAsync();
-    var reply = await call;
-
-    return Results.Ok($"Sent 1 point; receiver confirmed {reply.PointsReceived}.");
+        return Results.Ok(await importer.ImportAllAsync(cancellationToken));
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.Unavailable)
+    {
+        // A clear 503 rather than a bare 500, so the caller knows to try again later.
+        return Results.Problem(
+            $"The receiver is unavailable: {ex.Status.Detail}",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    catch (DirectoryNotFoundException ex)
+    {
+        return Results.Problem(ex.Message, statusCode: StatusCodes.Status500InternalServerError);
+    }
 });
 
 app.Run();
