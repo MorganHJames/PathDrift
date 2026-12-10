@@ -21,6 +21,7 @@ app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapGrpcService<PingService>();
+app.MapGrpcService<PathIngestService>();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

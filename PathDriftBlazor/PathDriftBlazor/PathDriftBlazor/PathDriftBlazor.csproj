@@ -12,4 +12,8 @@
     <Protobuf Include="Protos\ping.proto" GrpcServices="Server" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\PathDrift.Contracts\PathDrift.Contracts.csproj" />
+  </ItemGroup>
+
 </Project>
