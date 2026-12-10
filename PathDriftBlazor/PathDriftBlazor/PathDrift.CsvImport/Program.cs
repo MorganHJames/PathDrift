@@ -1,6 +1,4 @@
-﻿using Grpc.Net.Client;
-using PathDrift.Contracts.V1;
-using PathDrift.Protocol;
+﻿using PathDrift.Contracts.V1;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +18,7 @@ var app = builder.Build();
 app.MapGet("/", () => "CSV import service.");
 
 // Walking skeleton: sends one hard-coded point to prove the gRPC pipe works end to end.
-// Replaced by the real CSV import in a later step.
+// Replaced by the real CSV import in the next step.
 app.MapPost("/import", async (PathIngest.PathIngestClient client, CancellationToken cancellationToken) =>
 {
     using var call = client.SendPoints(cancellationToken: cancellationToken);
@@ -38,15 +36,6 @@ app.MapPost("/import", async (PathIngest.PathIngestClient client, CancellationTo
     var reply = await call;
 
     return Results.Ok($"Sent 1 point; receiver confirmed {reply.PointsReceived}.");
-});
-
-// Template placeholder, removed in the tidy-up commit.
-app.MapGet("/ping", async (IConfiguration configuration, CancellationToken cancellationToken) =>
-{
-    using var channel = GrpcChannel.ForAddress(configuration["UiServiceAddress"]!);
-    var client = new Ping.PingClient(channel);
-    await client.PingAsync(new PingRequest(), cancellationToken: cancellationToken);
-    return Results.Ok("Pong");
 });
 
 app.Run();

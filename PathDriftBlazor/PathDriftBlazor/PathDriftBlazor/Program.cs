@@ -1,4 +1,4 @@
-using PathDriftBlazor.Components;
+﻿using PathDriftBlazor.Components;
 using PathDriftBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddGrpc();
+
 // Singleton: shared by every gRPC call and every browser tab, and outlives both.
 builder.Services.AddSingleton<IPathStore, InMemoryPathStore>();
 
@@ -22,7 +23,6 @@ app.UseHttpsRedirection();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
-app.MapGrpcService<PingService>();
 app.MapGrpcService<PathIngestService>();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
