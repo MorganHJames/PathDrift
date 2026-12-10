@@ -1,6 +1,8 @@
 ﻿using Grpc.Net.Client;
+
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+
 using PathDrift.Contracts.V1;
 using PathDrift.Viewer.Services;
 

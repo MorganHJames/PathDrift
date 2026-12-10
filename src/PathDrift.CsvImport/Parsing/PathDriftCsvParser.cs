@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Runtime.CompilerServices;
+
 using PathDrift.CsvImport.Models;
 
 namespace PathDrift.CsvImport.Parsing;
