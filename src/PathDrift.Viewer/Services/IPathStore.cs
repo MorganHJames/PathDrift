@@ -1,6 +1,6 @@
-﻿using PathDriftBlazor.Models;
+﻿using PathDrift.Viewer.Models;
 
-namespace PathDriftBlazor.Services;
+namespace PathDrift.Viewer.Services;
 
 /// <summary>
 /// Holds the paths received from importers and notifies listeners when they change.

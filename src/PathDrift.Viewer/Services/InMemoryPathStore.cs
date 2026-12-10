@@ -1,6 +1,6 @@
-﻿using PathDriftBlazor.Models;
+﻿using PathDrift.Viewer.Models;
 
-namespace PathDriftBlazor.Services;
+namespace PathDrift.Viewer.Services;
 
 /// <summary>
 /// Thread-safe in-memory store. Points are lost on restart, which is acceptable for this exercise.

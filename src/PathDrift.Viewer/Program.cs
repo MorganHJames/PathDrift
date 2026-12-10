@@ -1,5 +1,5 @@
-﻿using PathDriftBlazor.Components;
-using PathDriftBlazor.Services;
+﻿using PathDrift.Viewer.Components;
+using PathDrift.Viewer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

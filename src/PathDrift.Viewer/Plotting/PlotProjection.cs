@@ -1,4 +1,4 @@
-﻿namespace PathDriftBlazor.Plotting;
+﻿namespace PathDrift.Viewer.Plotting;
 
 /// <summary>A position in screen space, inside the plot's SVG viewBox.</summary>
 public readonly record struct PlotPoint(double X, double Y);

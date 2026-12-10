@@ -1,8 +1,8 @@
 ﻿using Grpc.Core;
 using PathDrift.Contracts.V1;
-using PathDriftBlazor.Models;
+using PathDrift.Viewer.Models;
 
-namespace PathDriftBlazor.Services;
+namespace PathDrift.Viewer.Services;
 
 /// <summary>
 /// gRPC endpoint that receives path points streamed from the importer, one source file per call.

@@ -15,7 +15,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $solution = Join-Path $PSScriptRoot 'PathDrift.slnx'
-$receiver = Join-Path $PSScriptRoot 'src\PathDriftBlazor'
+$receiver = Join-Path $PSScriptRoot 'src\PathDrift.Viewer'
 $sender   = Join-Path $PSScriptRoot 'src\PathDrift.CsvImport'
 
 # Build once up front: two 'dotnet run's building the shared Contracts project at the

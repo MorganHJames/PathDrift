@@ -1,4 +1,4 @@
-﻿using PathDriftBlazor.Plotting;
+﻿using PathDrift.Viewer.Plotting;
 
 namespace PathDrift.Tests;
 

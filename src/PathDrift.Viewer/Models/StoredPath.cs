@@ -1,4 +1,4 @@
-﻿namespace PathDriftBlazor.Models;
+﻿namespace PathDrift.Viewer.Models;
 
 /// <summary>
 /// Identifies one path from one source file. The same path ID can appear in several files

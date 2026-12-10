@@ -1,4 +1,4 @@
-﻿namespace PathDriftBlazor.Models;
+﻿namespace PathDrift.Viewer.Models;
 
 /// <summary>
 /// A validated path point as the UI sees it. Unlike the protobuf message,
