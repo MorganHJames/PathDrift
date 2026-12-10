@@ -6,6 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddGrpc();
+// Singleton: shared by every gRPC call and every browser tab, and outlives both.
+builder.Services.AddSingleton<IPathStore, InMemoryPathStore>();
 
 var app = builder.Build();
 

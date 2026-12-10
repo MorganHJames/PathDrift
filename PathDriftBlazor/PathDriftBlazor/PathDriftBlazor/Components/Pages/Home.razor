@@ -1,7 +1,70 @@
 ﻿@page "/"
+@using PathDriftBlazor.Models
+@using PathDriftBlazor.Services
+@implements IDisposable
+@inject IPathStore Store
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Path Drift</PageTitle>
 
 <h1>Path Drift</h1>
 
-Template UI: starting point for the assessment.
+@if (_points.Count == 0)
+{
+    <p>No points received yet. Trigger an import from the CSV import service.</p>
+}
+else
+{
+    <p>@_points.Count points received.</p>
+
+    <table class="table table-sm table-striped">
+        <thead>
+            <tr>
+                <th>Path</th>
+                <th>Index</th>
+                <th>X (mm)</th>
+                <th>Y (mm)</th>
+                <th>Z (mm)</th>
+                <th>Rx (°)</th>
+                <th>Ry (°)</th>
+                <th>Rz (°)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var point in _points)
+            {
+                <tr>
+                    <td>@point.PathId</td>
+                    <td>@point.Index</td>
+                    <td>@point.X.ToString("F3")</td>
+                    <td>@point.Y.ToString("F3")</td>
+                    <td>@point.Z.ToString("F3")</td>
+                    <td>@point.Rx.ToString("F3")</td>
+                    <td>@point.Ry.ToString("F3")</td>
+                    <td>@point.Rz.ToString("F3")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private IReadOnlyList<ReceivedPoint> _points = [];
+
+    protected override void OnInitialized()
+    {
+        // Subscribe before the first read, so an import landing in between is not missed.
+        Store.Changed += OnStoreChanged;
+        _points = Store.GetPoints();
+    }
+
+    // The event fires on a gRPC request thread. InvokeAsync hops onto this
+    // component's own dispatcher, which Blazor requires before re-rendering.
+    private void OnStoreChanged() => _ = InvokeAsync(() =>
+    {
+        _points = Store.GetPoints();
+        StateHasChanged();
+    });
+
+    // Without this the singleton store would keep closed pages alive: a memory leak.
+    public void Dispose() => Store.Changed -= OnStoreChanged;
+}
