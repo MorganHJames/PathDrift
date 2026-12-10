@@ -1,4 +1,5 @@
 ﻿@page "/"
+@using PathDriftBlazor.Components.Paths
 @using PathDriftBlazor.Models
 @using PathDriftBlazor.Services
 @implements IDisposable
@@ -8,60 +9,61 @@
 
 <h1>Path Drift</h1>
 
-@if (_points.Count == 0)
+@if (_paths.Count == 0)
 {
-    <p>No points received yet. Trigger an import from the CSV import service.</p>
+    <p>No points received yet. They appear here as soon as the CSV import service sends them.</p>
 }
 else
 {
-    <p>@_points.Count points received.</p>
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        @foreach (var path in _paths)
+        {
+            <li class="nav-item" role="presentation">
+                <button type="button" role="tab"
+                        class="nav-link @(path.Key == _selectedKey ? "active" : null)"
+                        aria-selected="@(path.Key == _selectedKey ? "true" : "false")"
+                        @onclick="() => _selectedKey = path.Key">
+                    @path.Key.SourceName <span class="text-muted">· @path.Key.PathId</span>
+                </button>
+            </li>
+        }
+    </ul>
 
-    <table class="table table-sm table-striped">
-        <thead>
-            <tr>
-                <th>Path</th>
-                <th>Index</th>
-                <th>X (mm)</th>
-                <th>Y (mm)</th>
-                <th>Z (mm)</th>
-                <th>Rx (°)</th>
-                <th>Ry (°)</th>
-                <th>Rz (°)</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var point in _points)
-            {
-                <tr>
-                    <td>@point.PathId</td>
-                    <td>@point.Index</td>
-                    <td>@point.X.ToString("F3")</td>
-                    <td>@point.Y.ToString("F3")</td>
-                    <td>@point.Z.ToString("F3")</td>
-                    <td>@point.Rx.ToString("F3")</td>
-                    <td>@point.Ry.ToString("F3")</td>
-                    <td>@point.Rz.ToString("F3")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    @if (SelectedPath is { } selected)
+    {
+        <PathPointsTable Points="selected.Points" />
+    }
 }
 
 @code {
-    private IReadOnlyList<ReceivedPoint> _points = [];
+    private IReadOnlyList<StoredPath> _paths = [];
+    private PathKey? _selectedKey;
+
+    private StoredPath? SelectedPath => _paths.FirstOrDefault(path => path.Key == _selectedKey);
 
     protected override void OnInitialized()
     {
         // Subscribe before the first read, so an import landing in between is not missed.
         Store.Changed += OnStoreChanged;
-        _points = Store.GetPoints();
+        LoadPaths();
+    }
+
+    private void LoadPaths()
+    {
+        _paths = Store.GetPaths();
+
+        // Keep the user's tab if it still exists; otherwise fall back to the first one.
+        if (SelectedPath is null)
+        {
+            _selectedKey = _paths.FirstOrDefault()?.Key;
+        }
     }
 
     // The event fires on a gRPC request thread. InvokeAsync hops onto this
     // component's own dispatcher, which Blazor requires before re-rendering.
     private void OnStoreChanged() => _ = InvokeAsync(() =>
     {
-        _points = Store.GetPoints();
+        LoadPaths();
         StateHasChanged();
     });
 

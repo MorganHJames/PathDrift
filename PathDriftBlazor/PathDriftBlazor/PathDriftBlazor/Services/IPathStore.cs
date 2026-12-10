@@ -3,20 +3,20 @@
 namespace PathDriftBlazor.Services;
 
 /// <summary>
-/// Holds the points received from importers and notifies listeners when they change.
+/// Holds the paths received from importers and notifies listeners when they change.
 /// An interface so the gRPC handler can be tested with a fake, and storage can change later.
 /// </summary>
 public interface IPathStore
 {
-    /// <summary>Raised after points change. May be raised on any thread.</summary>
+    /// <summary>Raised after paths change. May be raised on any thread.</summary>
     event Action? Changed;
 
-    /// <summary>All stored points, ordered by path then index.</summary>
-    IReadOnlyList<ReceivedPoint> GetPoints();
+    /// <summary>All stored paths, ordered by source name then path ID.</summary>
+    IReadOnlyList<StoredPath> GetPaths();
 
     /// <summary>
-    /// Stores the given points, replacing any existing points for the same path IDs,
-    /// so re-importing a file does not create duplicates.
+    /// Stores the points from one source, replacing everything previously received from it,
+    /// so re-importing a file updates it rather than duplicating it.
     /// </summary>
-    void ReplacePaths(IReadOnlyCollection<ReceivedPoint> points);
+    void ReplaceSource(string sourceName, IReadOnlyCollection<ReceivedPoint> points);
 }

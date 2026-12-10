@@ -1,4 +1,4 @@
-syntax = "proto3";
+﻿syntax = "proto3";
 
 option csharp_namespace = "PathDrift.Contracts.V1";
 
@@ -6,8 +6,10 @@ package pathdrift.v1;
 
 // Accepts path drift points from an importer.
 service PathIngest {
-  // Client-streaming: the importer streams every point in one call, then gets a
-  // single summary back so it can confirm nothing was lost in transit.
+  // Client-streaming: the importer streams every point of one source file in one call,
+  // then gets a single summary back so it can confirm nothing was lost in transit.
+  // All points in a call must share the same source_name; the receiver replaces that
+  // source's previous points as a unit.
   rpc SendPoints (stream PathPoint) returns (SendPointsReply);
 }
 
@@ -16,10 +18,11 @@ service PathIngest {
 // needed and they are all zero in the sample data. They can be added later as a new
 // field without breaking existing clients.
 message PathPoint {
-  string path_id = 1;    // e.g. "Path_2"
-  int32 index = 2;       // position within the path, starting at 0
-  Vector3 position = 3;  // millimetres
-  Vector3 rotation = 4;  // degrees about X, Y, Z
+  string path_id = 1;      // e.g. "Path_2"
+  int32 index = 2;         // position within the path, starting at 0
+  Vector3 position = 3;    // millimetres
+  Vector3 rotation = 4;    // degrees about X, Y, Z
+  string source_name = 5;  // file the point came from, e.g. "run1.csv"
 }
 
 message Vector3 {

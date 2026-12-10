@@ -80,7 +80,7 @@ public sealed class PathImporter(
         var sent = 0;
         await foreach (var row in parser.ParseAsync(reader, cancellationToken))
         {
-            await call.RequestStream.WriteAsync(ToMessage(row));
+            await call.RequestStream.WriteAsync(ToMessage(row, Path.GetFileName(filePath)));
             sent++;
         }
 
@@ -97,8 +97,9 @@ public sealed class PathImporter(
         return sent;
     }
 
-    private static PathPoint ToMessage(PathPointRow row) => new()
+    private static PathPoint ToMessage(PathPointRow row, string sourceName) => new()
     {
+        SourceName = sourceName,
         PathId = row.PathId,
         Index = row.Index,
         Position = new Vector3 { X = row.X, Y = row.Y, Z = row.Z },
