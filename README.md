@@ -1,4 +1,4 @@
-﻿# PathDrift
+# PathDrift
 
 Two ASP.NET Core (.NET 10) services. **PathDrift.CsvImport** reads path drift CSV files and streams every point over gRPC to **PathDrift.Viewer**, which shows each file and path in a live-updating Blazor table and a 2D plot.
 
@@ -37,14 +37,14 @@ Then open https://localhost:7120. The importer sends everything in `src/PathDrif
 Invoke-RestMethod -Method Post http://localhost:5283/import
 ~~~
 
-**Tests:** `dotnet test` (25 tests).
+**Tests:** `dotnet test` (30 tests). **Style check:** `dotnet format PathDrift.slnx --verify-no-changes`.
 
 ## Solution layout
 
 | Project | Role |
 | --- | --- |
 | `src/PathDrift.Contracts` | The gRPC contract (`Protos/path_ingest.proto`). The only thing the services share. |
-| `src/PathDrift.CsvImport` | Primary service: parses CSVs and streams them to the viewer. |
+| `src/PathDrift.CsvImport` | Primary service: parses CSVs and streams them to the viewer. Folders: `Parsing`, `Importing`, and `Resilience` (a reusable retry policy). |
 | `src/PathDrift.Viewer` | Secondary service: gRPC server plus Blazor Server UI in one process. |
 | `tests/PathDrift.Tests` | MSTest unit and in-memory integration tests. |
 
@@ -53,7 +53,7 @@ Shared build settings live in `Directory.Build.props`, and every NuGet version l
 ## How it works
 
 - **Contract.** `PathIngest.SendPoints` is a *client-streaming* RPC: the importer streams one file's points in one call, then gets back the number received, so it can verify that nothing was lost. Each point carries its source file name, path ID, index, position (mm) and rotation (degrees).
-- **Importer.** `PathDriftCsvParser` reads line by line as an `IAsyncEnumerable`, so files are never held in memory and points go straight onto the stream. `PathImporter` sends one call per file. `StartupImportService` runs it at startup and retries with exponential backoff while the viewer is unavailable, so the services can start in any order. `POST /import` re-runs it on demand.
+- **Importer.** `PathDriftCsvParser` reads line by line as an `IAsyncEnumerable`, so files are never held in memory and points go straight onto the stream. `PathImporter` sends one call per file. `StartupImportService` runs it at startup through `UnavailableRetryPolicy`, which retries with exponential backoff only while the viewer is unavailable (other errors would just fail the same way again), so the services can start in any order. `POST /import` re-runs it on demand.
 - **Viewer.** `PathIngestService` validates each message and maps it to a non-null `ReceivedPoint`, then commits the whole file at once to the singleton `IPathStore`. The store is keyed by source file, so re-importing a file replaces it rather than duplicating it. The store raises `Changed`, and open pages re-render. The home page shows a tab per file and path, with a 2D plot (`PathPlot`) and a table (`PathPointsTable`).
 
 ## Error handling
@@ -91,8 +91,9 @@ Shared build settings live in `Directory.Build.props`, and every NuGet version l
 
 ## Testing
 
-- **Unit tests:** CSV parsing (including the failure paths, cancellation and locale), plot projection maths, and store behaviour.
+- **Unit tests:** CSV parsing (including the failure paths, cancellation and locale), plot projection maths, store behaviour, and the retry policy (retries, gives up, never retries other errors, and stops waiting when cancelled).
 - **In-memory integration tests:** the real viewer hosted with `WebApplicationFactory` and called with a real gRPC client, covering validation and the importer end to end with temporary CSV files. No mocking library is used.
+- **Style:** `dotnet format PathDrift.slnx --verify-no-changes` passes against the Microsoft conventions in `.editorconfig`.
 
 ## What I'd do with more time
 
