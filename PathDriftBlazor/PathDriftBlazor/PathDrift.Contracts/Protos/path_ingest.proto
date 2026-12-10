@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+option csharp_namespace = "PathDrift.Contracts.V1";
+
+package pathdrift.v1;
+
+// Accepts path drift points from an importer.
+service PathIngest {
+  // Client-streaming: the importer streams every point in one call, then gets a
+  // single summary back so it can confirm nothing was lost in transit.
+  rpc SendPoints (stream PathPoint) returns (SendPointsReply);
+}
+
+// One measured pose along a path.
+// The CSV's uncertainty columns (Ux..URz) are not sent: the brief marks them as not
+// needed and they are all zero in the sample data. They can be added later as a new
+// field without breaking existing clients.
+message PathPoint {
+  string path_id = 1;    // e.g. "Path_2"
+  int32 index = 2;       // position within the path, starting at 0
+  Vector3 position = 3;  // millimetres
+  Vector3 rotation = 4;  // degrees about X, Y, Z
+}
+
+message Vector3 {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+}
+
+message SendPointsReply {
+  int32 points_received = 1;
+}
